@@ -10,6 +10,7 @@ dependencies = [
     "requests>=2.31",
     "pandera>=0.20",
     "matplotlib>=3.8",
+    "seaborn>=0.13.2"
 ]
 
 [dependency-groups]
@@ -31,6 +32,8 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100
+extend-exclude = ["notebooks"]
+
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
