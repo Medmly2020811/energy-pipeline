@@ -98,3 +98,37 @@ The final dataset combines hourly electricity and weather measurements.
 | `temperature_c`  | Air temperature measured at 2 metres above ground level (°C).  |
 | `wind_kmh`       | Wind speed measured at 10 metres above ground level (km/h).    |
 | `humidity_pct`   | Relative humidity measured at 2 metres above ground level (%). |
+
+## Pipeline execution
+
+### Pipeline workflow
+
+```text
+Ingest
+  |
+  v
+Validate
+  |
+  v
+Transform
+  |
+  v
+Validate
+  |
+  v
+Save (Parquet)
+```
+
+### Run the pipeline
+
+**1. Using frozen data (offline):**
+
+```bash
+uv run python -m energy_pipeline.pipeline --source frozen
+```
+
+**2. Using API data (last 10 days):**
+
+```bash
+uv run python -m energy_pipeline.pipeline --source api --days 10
+```

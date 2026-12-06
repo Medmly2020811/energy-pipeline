@@ -6,10 +6,7 @@ from energy_pipeline.transform import clean_consumption
 def raw_consumption(rows):
     """rows: list of (date_heure, nature, consommation)."""
 
-    df = pd.DataFrame(
-        rows,
-        columns=["date_heure", "nature", "consommation"]
-    )
+    df = pd.DataFrame(rows, columns=["date_heure", "nature", "consommation"])
 
     for column in ["thermique", "eolien", "solaire", "hydraulique"]:
         df[column] = 10
