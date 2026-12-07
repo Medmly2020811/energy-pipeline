@@ -75,6 +75,9 @@ def clean_weather(raw: pd.DataFrame) -> pd.DataFrame:
 
     df = df.dropna(subset=["temperature_c"])
 
+    # drop negative wind values
+    df = df[df["wind_kmh"] >= 0]
+
     df = df.drop_duplicates(subset=["timestamp"])
 
     df = df[["timestamp", *WEATHER_RENAME.values()]]
