@@ -44,14 +44,16 @@ def clean_consumption(raw: pd.DataFrame) -> pd.DataFrame:
 
     df["priority"] = df["nature"].map(NATURE_PRIORITY).fillna(len(NATURE_PRIORITY))
 
-    df = df.sort_values(["timestamp", "priority"]).drop_duplicates("timestamp", keep="first")
+    df = df.sort_values(["timestamp", "priority"]).drop_duplicates(
+        "timestamp", keep="first"
+    )
 
     df = df.rename(columns=CONSUMPTION_RENAME)
 
     hourly = (
         df.set_index("timestamp")[list(CONSUMPTION_RENAME.values())]
         .resample("1h")
-        .mean()
+        .max()
         .dropna(subset=["consumption_mw"])
         .reset_index()
     )
@@ -82,12 +84,16 @@ def clean_weather(raw: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def build_hourly_table(consumption: pd.DataFrame, weather: pd.DataFrame) -> pd.DataFrame:
+def build_hourly_table(
+    consumption: pd.DataFrame, weather: pd.DataFrame
+) -> pd.DataFrame:
     """Join consumption and weather on the hour.
     Hours missing on one side are dropped.
     """
 
-    hourly = consumption.merge(weather, on="timestamp", how="inner", validate="one_to_one")
+    hourly = consumption.merge(
+        weather, on="timestamp", how="inner", validate="one_to_one"
+    )
 
     hourly = hourly[HOURLY_COLUMNS]
 
