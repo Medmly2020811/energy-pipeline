@@ -132,3 +132,5 @@ uv run python -m energy_pipeline.pipeline --source frozen
 ```bash
 uv run python -m energy_pipeline.pipeline --source api --days 10
 ```
+
+![tests](https://github.com/Medmly2020811/energy-pipeline/actions/workflows/tests.yml/badge.svg)
