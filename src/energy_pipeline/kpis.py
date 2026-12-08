@@ -40,17 +40,7 @@ def daily_summary(hourly: pd.DataFrame) -> pd.DataFrame:
     return daily.reset_index()
 
 
-def thermosensitivity(daily: pd.DataFrame, threshold_c: float = HEATING_THRESHOLD_C) -> float:
-    """Extra mean consumption (MW) for each degree lost below the heating threshold.
 
-    Slope of a straight line fitted on the cold days only, with its sign reversed so that
-    the result is positive when cold weather increases consumption.
-    """
-    cold = daily[daily["mean_temperature_c"] < threshold_c]
-    if len(cold) < 2 or cold["mean_temperature_c"].nunique() < 2:
-        return float("nan")
-    slope, _ = np.polyfit(cold["mean_temperature_c"], cold["mean_mw"], deg=1)
-    return float(-slope)
 
 
 def high_demand_threshold(daily: pd.DataFrame, quantile: float = 0.85) -> float:
