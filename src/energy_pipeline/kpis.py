@@ -1,6 +1,5 @@
 """Key indicators computed from the hourly table. Each KPI is a function with a test."""
 
-import numpy as np
 import pandas as pd
 
 LOCAL_TIMEZONE = "Europe/Paris"
