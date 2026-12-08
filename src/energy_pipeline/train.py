@@ -18,8 +18,8 @@ from sklearn.cluster import KMeans
 from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
-from sklearn.neighbors import KNeighborsClassifier
 from sklearn.metrics import (
+    ConfusionMatrixDisplay,
     adjusted_rand_score,
     davies_bouldin_score,
     f1_score,
@@ -28,10 +28,9 @@ from sklearn.metrics import (
     roc_auc_score,
     silhouette_score,
 )
+from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
-from sklearn.metrics import ConfusionMatrixDisplay
-
 
 from energy_pipeline import features, kpis
 from energy_pipeline.config import PROJECT_ROOT, load_config
@@ -72,7 +71,6 @@ CLASSIFIER_GRID = {
             {"n_neighbors": 5},
         ],
     ),
-    
 }
 CLUSTER_COUNTS = [2, 3, 4, 5, 6]
 STABILITY_SEEDS = [0, 1, 2, 3, 4]

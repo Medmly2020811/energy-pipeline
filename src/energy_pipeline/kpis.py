@@ -57,16 +57,13 @@ def high_demand_threshold(daily: pd.DataFrame, quantile: float = 0.85) -> float:
     """Daily mean consumption (MW) above which a day counts as a high-demand day."""
     return float(daily["mean_mw"].quantile(quantile))
 
+
 def weekend_weekday_ratio(df: pd.DataFrame) -> float:
     df = df.copy()
     df["timestamp"] = pd.to_datetime(df["timestamp"], utc=True).dt.tz_convert("Europe/Paris")
 
-    weekend_mean = df.loc[
-        df["timestamp"].dt.dayofweek >= 5, "consumption_mw"
-    ].mean()
+    weekend_mean = df.loc[df["timestamp"].dt.dayofweek >= 5, "consumption_mw"].mean()
 
-    weekday_mean = df.loc[
-        df["timestamp"].dt.dayofweek < 5, "consumption_mw"
-    ].mean()
+    weekday_mean = df.loc[df["timestamp"].dt.dayofweek < 5, "consumption_mw"].mean()
 
     return weekend_mean / weekday_mean

@@ -3,19 +3,21 @@ import pytest
 
 from energy_pipeline.features import (
     build_daily_features,
-    time_split,
     make_target,
+    time_split,
 )
 
 
 def sample_daily_table():
     dates = pd.date_range("2025-01-01", periods=30, freq="D")
 
-    return pd.DataFrame({
-        "date": dates,
-        "mean_temperature_c": [10.0] * 30,
-        "mean_mw": [3000 + 10 * i for i in range(30)],
-    })
+    return pd.DataFrame(
+        {
+            "date": dates,
+            "mean_temperature_c": [10.0] * 30,
+            "mean_mw": [3000 + 10 * i for i in range(30)],
+        }
+    )
 
 
 def test_build_daily_features_lags():
@@ -39,13 +41,9 @@ def test_time_split_keeps_chronological_order():
 
 
 def test_make_target_raises_when_test_has_one_class():
-    train = pd.DataFrame({
-        "mean_mw": [3000, 3100, 3200, 3300, 3400]
-    })
+    train = pd.DataFrame({"mean_mw": [3000, 3100, 3200, 3300, 3400]})
 
-    test = pd.DataFrame({
-        "mean_mw": [3500, 3600, 3700, 3800, 3900]
-    })
+    test = pd.DataFrame({"mean_mw": [3500, 3600, 3700, 3800, 3900]})
 
     with pytest.raises(ValueError, match="only one class"):
         make_target(train, test)
