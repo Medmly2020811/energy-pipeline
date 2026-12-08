@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from energy_pipeline.kpis import daily_summary, thermosensitivity, weekend_weekday_ratio
+from energy_pipeline.kpis import daily_summary, weekend_weekday_ratio
 
 
 def hourly_day(day: str, consumption: list[float], temperature: float = 10.0) -> pd.DataFrame:
