@@ -5,6 +5,10 @@ python -m energy_pipeline.train cluster      groups of days with a similar daily
 
 Look at the runs with:  mlflow ui --backend-store-uri sqlite:///mlflow.db
 """
+import matplotlib
+
+import matplotlib.pyplot as plt
+from sklearn.metrics import ConfusionMatrixDisplay
 
 import argparse
 import logging
@@ -27,6 +31,7 @@ from sklearn.metrics import (
     roc_auc_score,
     silhouette_score,
 )
+from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
@@ -42,7 +47,9 @@ CLUSTERING_NAME = "daily-profile-clusters"
 RANDOM_STATE = 42
 # MLflow saves scikit-learn models in a format that refuses to load unknown object types.
 # Tree-based models contain this one; we list it because we created these files ourselves.
-TRUSTED_TYPES = ["sklearn.tree._tree.Tree"]
+TRUSTED_TYPES = ["sklearn.tree._tree.Tree",
+    "sklearn.metrics._dist_metrics.EuclideanDistance64",
+    "sklearn.neighbors._kd_tree.KDTree",]
 
 # name -> (estimator class, list of parameter sets to try)
 CLASSIFIER_GRID = {
@@ -61,6 +68,10 @@ CLASSIFIER_GRID = {
             {"n_estimators": 100, "learning_rate": 0.1, "random_state": RANDOM_STATE},
             {"n_estimators": 300, "learning_rate": 0.05, "random_state": RANDOM_STATE},
         ],
+    ),
+    "knn": (
+        KNeighborsClassifier,
+        [{"n_neighbors": 5}, {"n_neighbors": 15, "weights": "distance"}],
     ),
 }
 CLUSTER_COUNTS = [2, 3, 4, 5, 6]
@@ -114,6 +125,14 @@ def run_classification(hourly: pd.DataFrame, experiment: str = "high-demand-day"
                     }
                 )
                 mlflow.log_metrics(metrics)
+                display = ConfusionMatrixDisplay.from_predictions(
+                    y_test,
+                    model.predict(x_test),
+                    labels=[0, 1],
+                    display_labels=["ordinary", "high demand"],
+                )
+                mlflow.log_figure(display.figure_, "confusion_matrix.png")
+                plt.close(display.figure_)
                 mlflow.sklearn.log_model(
                     model,
                     name="model",
