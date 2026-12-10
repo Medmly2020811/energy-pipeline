@@ -27,8 +27,5 @@ jobs:
       - name: Tests
         run: uv run pytest
 
-      - name: A step that needs the key
-        run: uv run python -c "echo $DEMO_API_KEY"
-        env:
-            DEMO_API_KEY: ${{ secrets.DEMO_API_KEY }}
+
 
