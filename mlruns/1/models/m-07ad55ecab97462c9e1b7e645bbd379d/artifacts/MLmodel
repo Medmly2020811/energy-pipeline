@@ -1,0 +1,40 @@
+artifact_path: file:///C:/Users/oo/Downloads/day1_students/day1_students/energy-pipeline/mlruns/1/models/m-07ad55ecab97462c9e1b7e645bbd379d/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.skops
+    predict_fn: predict
+    python_version: 3.12.0
+  sklearn:
+    code: null
+    pickled_model: model.skops
+    serialization_format: skops
+    sklearn_version: 1.9.1
+    skops_trusted_types:
+    - sklearn.tree._tree.Tree
+is_signature_from_type_hint: false
+mlflow_version: 3.18.0
+model_id: m-07ad55ecab97462c9e1b7e645bbd379d
+model_size_bytes: 22931
+model_uuid: m-07ad55ecab97462c9e1b7e645bbd379d
+prompts: null
+run_id: 8660b3702a0243199093978d993a51f2
+saved_input_example_info:
+  artifact_path: input_example.json
+  pandas_orient: split
+  serving_input_path: serving_input_example.json
+  type: dataframe
+signature:
+  inputs: '[{"type": "double", "name": "mean_temperature_c", "required": true}, {"type":
+    "double", "name": "temperature_lag1", "required": true}, {"type": "double", "name":
+    "mean_mw_lag1", "required": true}, {"type": "double", "name": "mean_mw_lag7",
+    "required": true}, {"type": "integer", "name": "day_of_week", "required": true},
+    {"type": "integer", "name": "month", "required": true}, {"type": "long", "name":
+    "is_weekend", "required": true}]'
+  outputs: '[{"type": "tensor", "tensor-spec": {"dtype": "int64", "shape": [-1]}}]'
+  params: null
+type_hint_from_example: false
+utc_time_created: '2026-12-10 19:33:53.715450'

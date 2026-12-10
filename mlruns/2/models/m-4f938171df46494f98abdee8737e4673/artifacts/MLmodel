@@ -1,0 +1,50 @@
+artifact_path: file:///C:/Users/oo/Downloads/day1_students/day1_students/energy-pipeline/mlruns/2/models/m-4f938171df46494f98abdee8737e4673/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.skops
+    predict_fn: predict
+    python_version: 3.12.0
+  sklearn:
+    code: null
+    pickled_model: model.skops
+    serialization_format: skops
+    sklearn_version: 1.9.1
+    skops_trusted_types: null
+is_signature_from_type_hint: false
+mlflow_version: 3.18.0
+model_id: m-4f938171df46494f98abdee8737e4673
+model_size_bytes: 22817
+model_uuid: m-4f938171df46494f98abdee8737e4673
+prompts: null
+run_id: 026ca657fc034cc98a6850ef33cc0779
+saved_input_example_info:
+  artifact_path: input_example.json
+  pandas_orient: split
+  serving_input_path: serving_input_example.json
+  type: dataframe
+signature:
+  inputs: '[{"type": "double", "name": "h00", "required": true}, {"type": "double",
+    "name": "h01", "required": true}, {"type": "double", "name": "h02", "required":
+    true}, {"type": "double", "name": "h03", "required": true}, {"type": "double",
+    "name": "h04", "required": true}, {"type": "double", "name": "h05", "required":
+    true}, {"type": "double", "name": "h06", "required": true}, {"type": "double",
+    "name": "h07", "required": true}, {"type": "double", "name": "h08", "required":
+    true}, {"type": "double", "name": "h09", "required": true}, {"type": "double",
+    "name": "h10", "required": true}, {"type": "double", "name": "h11", "required":
+    true}, {"type": "double", "name": "h12", "required": true}, {"type": "double",
+    "name": "h13", "required": true}, {"type": "double", "name": "h14", "required":
+    true}, {"type": "double", "name": "h15", "required": true}, {"type": "double",
+    "name": "h16", "required": true}, {"type": "double", "name": "h17", "required":
+    true}, {"type": "double", "name": "h18", "required": true}, {"type": "double",
+    "name": "h19", "required": true}, {"type": "double", "name": "h20", "required":
+    true}, {"type": "double", "name": "h21", "required": true}, {"type": "double",
+    "name": "h22", "required": true}, {"type": "double", "name": "h23", "required":
+    true}]'
+  outputs: '[{"type": "tensor", "tensor-spec": {"dtype": "int32", "shape": [-1]}}]'
+  params: null
+type_hint_from_example: false
+utc_time_created: '2026-12-08 21:43:06.164890'
