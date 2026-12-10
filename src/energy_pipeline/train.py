@@ -39,6 +39,8 @@ from energy_pipeline import features, kpis
 from energy_pipeline.config import PROJECT_ROOT, load_config
 from energy_pipeline.pipeline import OUTPUT_NAME
 
+from sklearn.mixture import GaussianMixture
+
 logger = logging.getLogger("energy_pipeline")
 
 TRACKING_URI = f"sqlite:///{(PROJECT_ROOT / 'mlflow.db').as_posix()}"
@@ -146,6 +148,11 @@ def run_classification(hourly: pd.DataFrame, experiment: str = "high-demand-day"
                 )
     return pd.DataFrame(results)
 
+def make_clusterer(name: str, n_clusters: int, seed: int):
+    if name == "kmeans":
+        return KMeans(n_clusters=n_clusters, n_init=10, random_state=seed)
+    return GaussianMixture(n_components=n_clusters, n_init=10, random_state=seed)
+
 
 def stability(profiles: pd.DataFrame, n_clusters: int) -> float:
     """Mean agreement (adjusted Rand index) between clusterings started from different seeds.
@@ -165,18 +172,18 @@ def run_clustering(hourly: pd.DataFrame, experiment: str = "daily-profiles") -> 
 
     mlflow.set_experiment(experiment)
     results = []
-    for n_clusters in CLUSTER_COUNTS:
-        with mlflow.start_run(run_name=f"kmeans_k{n_clusters}") as run:
-            model = KMeans(n_clusters=n_clusters, n_init=10, random_state=RANDOM_STATE)
+    for name, n_clusters in [(n, k) for n in ("kmeans", "gmm") for k in CLUSTER_COUNTS]:
+        with mlflow.start_run(run_name=f"{name}_k{n_clusters}") as run:
+            model = make_clusterer(name, n_clusters, RANDOM_STATE)
             labels = model.fit_predict(profiles)
-            sizes = np.bincount(labels)
+            sizes = np.bincount(labels, minlength=n_clusters)
             metrics = {
                 "silhouette": silhouette_score(profiles, labels),
                 "davies_bouldin": davies_bouldin_score(profiles, labels),
-                "stability_ari": stability(profiles, n_clusters),
+                "stability_ari": stability(profiles, n_clusters, name),
                 "smallest_cluster_days": int(sizes.min()),
             }
-            mlflow.log_params({"model": "kmeans", "n_clusters": n_clusters, "days": len(profiles)})
+            mlflow.log_params({"model": name, "n_clusters": n_clusters, "days": len(profiles)})
             mlflow.log_metrics(metrics)
             mlflow.sklearn.log_model(
                 model,
@@ -184,9 +191,10 @@ def run_clustering(hourly: pd.DataFrame, experiment: str = "daily-profiles") -> 
                 signature=infer_signature(profiles, labels),
                 input_example=profiles.head(3),
             )
-            results.append({"run_id": run.info.run_id, "n_clusters": n_clusters, **metrics})
+            results.append({"run_id": run.info.run_id, "model": name, "n_clusters": n_clusters, **metrics})
             logger.info(
                 "k=%d silhouette=%.3f davies_bouldin=%.3f stability=%.3f smallest=%d",
+                name,
                 n_clusters,
                 metrics["silhouette"],
                 metrics["davies_bouldin"],
@@ -229,8 +237,9 @@ def main() -> None:
         results = run_clustering(hourly)
         best = choose_clustering(results)
         version = register(best["run_id"], CLUSTERING_NAME)
-        logger.info("registered %s version %d: k=%d (silhouette=%.3f)",
-                    CLUSTERING_NAME, version, best["n_clusters"], best["silhouette"])  # fmt: skip
+        logger.info("registered %s version %d: %s k=%d (silhouette=%.3f)",
+                    CLUSTERING_NAME, version, best["model"], best["n_clusters"],
+                    best["silhouette"])  # fmt: skip
 
 
 if __name__ == "__main__":
