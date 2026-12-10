@@ -1,4 +1,3 @@
-
 """The application of the project: KPIs, a prediction, the clusters, and the monitoring.
 Run locally: streamlit run app/streamlit_app.py
 """
@@ -36,9 +35,11 @@ st.set_page_config(
     layout="wide",
 )
 
+
 @st.cache_data(ttl=3600)
 def load_hourly() -> pd.DataFrame:
     return pd.read_parquet(TABLE)
+
 
 @st.cache_resource
 def load_model(name: str):
@@ -54,14 +55,12 @@ def load_model(name: str):
         json.loads(card_path.read_text(encoding="utf-8")),
     )
 
+
 hourly = load_hourly()
 daily = kpis.daily_summary(hourly)
 
 st.title("Electricity in Provence-Alpes-Côte d'Azur")
-st.caption(
-    "Sources: ODRÉ éCO2mix regional data and Open-Meteo (Marseille). "
-    "Course project."
-)
+st.caption("Sources: ODRÉ éCO2mix regional data and Open-Meteo (Marseille). Course project.")
 
 fresh = freshness(hourly, now=datetime.now(UTC))
 last_update = fresh["last_timestamp"][:16].replace("T", " ")
@@ -71,8 +70,7 @@ if fresh["ok"]:
     st.success(message, icon=":material/check_circle:")
 else:
     st.error(
-        f"{message} Older than {MAX_AGE_HOURS} hours: "
-        "the daily refresh may be broken.",
+        f"{message} Older than {MAX_AGE_HOURS} hours: the daily refresh may be broken.",
         icon=":material/error:",
     )
 
@@ -86,7 +84,7 @@ tab_kpis, tab_predict, tab_clusters, tab_monitoring = st.tabs(
 with tab_kpis:
     last = daily.iloc[-1]
 
-    col1, col2, col3, col4 , col5= st.columns(5)
+    col1, col2, col3, col4, col5 = st.columns(5)
 
     col1.metric(
         f"Peak on {last['date']}, at {last['peak_hour']}:00",
@@ -113,12 +111,10 @@ with tab_kpis:
     )
 
     col5.metric(
-            "weekend_weekday_ratio",
-                    f"{kpis.weekend_weekday_ratio(daily):.0f} ",
-                    border=True,
-        )
-    
-
+        "weekend_weekday_ratio",
+        "{kpis.weekend_weekday_ratio(daily):.0f} ",
+        border=True,
+    )
     st.caption(
         "Thermosensitivity: extra mean consumption for each degree lost below 15 °C. "
         "Renewable share: regional solar, wind and hydro production divided by regional "
@@ -157,8 +153,7 @@ with tab_predict:
 
     if classifier is None:
         st.warning(
-            "No model yet. Run `python -m energy_pipeline.export_models` "
-            "and commit models/."
+            "No model yet. Run `python -m energy_pipeline.export_models` and commit models/."
         )
 
     else:
@@ -259,30 +254,22 @@ with tab_predict:
 
         st.subheader("Many days at once")
 
-        st.write(
-            "Upload a CSV with these columns: "
-            + ", ".join(features.CLASSIFIER_FEATURES)
-        )
+        st.write("Upload a CSV with these columns: " + ", ".join(features.CLASSIFIER_FEATURES))
 
         uploaded = st.file_uploader("CSV file", type="csv")
 
         if uploaded is not None:
             batch = pd.read_csv(uploaded)
 
-            missing = [
-                c for c in features.CLASSIFIER_FEATURES
-                if c not in batch.columns
-            ]
+            missing = [c for c in features.CLASSIFIER_FEATURES if c not in batch.columns]
 
             if missing:
                 st.error(f"Missing columns: {', '.join(missing)}")
 
             else:
-                batch["probability_high_demand"] = (
-                    classifier.predict_proba(
-                        batch[features.CLASSIFIER_FEATURES]
-                    )[:, 1]
-                )
+                batch["probability_high_demand"] = classifier.predict_proba(
+                    batch[features.CLASSIFIER_FEATURES]
+                )[:, 1]
 
                 st.dataframe(batch)
 
@@ -301,8 +288,7 @@ with tab_clusters:
 
     if clustering is None:
         st.warning(
-            "No model yet. Run `python -m energy_pipeline.export_models` "
-            "and commit models/."
+            "No model yet. Run `python -m energy_pipeline.export_models` and commit models/."
         )
 
     else:
@@ -328,9 +314,7 @@ with tab_clusters:
 
             mean_profiles = profiles.groupby(labels).mean().T
             mean_profiles.index = range(24)
-            mean_profiles.columns = [
-                f"Type {c}" for c in mean_profiles.columns
-            ]
+            mean_profiles.columns = [f"Type {c}" for c in mean_profiles.columns]
 
             st.line_chart(
                 mean_profiles,
@@ -341,14 +325,10 @@ with tab_clusters:
         with right.container(border=True):
             st.subheader("When each type occurs")
 
-            months = pd.to_datetime(
-                pd.Series(labels.index, index=labels.index)
-            ).dt.month
+            months = pd.to_datetime(pd.Series(labels.index, index=labels.index)).dt.month
 
             st.bar_chart(
-                pd.crosstab(months, labels).rename(
-                    columns=lambda c: f"Type {c}"
-                ),
+                pd.crosstab(months, labels).rename(columns=lambda c: f"Type {c}"),
                 x_label="Month",
                 y_label="Number of days",
             )
@@ -389,18 +369,12 @@ with tab_monitoring:
     )
 
     if not MONITORING.exists():
-        st.info(
-            "No drift report yet. Run `python -m energy_pipeline.monitoring`."
-        )
+        st.info("No drift report yet. Run `python -m energy_pipeline.monitoring`.")
 
     else:
-        summary = json.loads(
-            MONITORING.read_text(encoding="utf-8")
-        )
+        summary = json.loads(MONITORING.read_text(encoding="utf-8"))
 
-        st.subheader(
-            "Drift: last 30 days against the same days one year earlier"
-        )
+        st.subheader("Drift: last 30 days against the same days one year earlier")
 
         st.caption(
             f"Computed on {summary['generated_at'][:16].replace('T', ' ')} UTC. "
@@ -408,11 +382,7 @@ with tab_monitoring:
             "Drift is a signal to investigate, not a failure."
         )
 
-        drift = (
-            pd.DataFrame(summary["drift"])
-            .T.rename_axis("column")
-            .reset_index()
-        )
+        drift = pd.DataFrame(summary["drift"]).T.rename_axis("column").reset_index()
 
         st.dataframe(
             drift,

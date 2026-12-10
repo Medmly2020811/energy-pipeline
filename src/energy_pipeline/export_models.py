@@ -1,4 +1,3 @@
-
 """Copy the registered models out of MLflow into the folder models/, for the deployed
 app.
 python -m energy_pipeline.export_models
@@ -25,6 +24,7 @@ logger = logging.getLogger("energy_pipeline")
 
 MODELS_DIR = PROJECT_ROOT / "models"
 
+
 def export(name: str, models_dir: Path = MODELS_DIR) -> Path:
     """Save the latest registered version of `name` as models/<name>.joblib with a JSON
     card.
@@ -37,9 +37,7 @@ def export(name: str, models_dir: Path = MODELS_DIR) -> Path:
     )
 
     run = client.get_run(version.run_id)
-    model = mlflow.sklearn.load_model(
-        f"models:/{name}/{version.version}"
-    )
+    model = mlflow.sklearn.load_model(f"models:/{name}/{version.version}")
 
     models_dir.mkdir(parents=True, exist_ok=True)
 
@@ -52,10 +50,7 @@ def export(name: str, models_dir: Path = MODELS_DIR) -> Path:
         "run_id": version.run_id,
         "exported_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "params": dict(run.data.params),
-        "metrics": {
-            key: round(value, 4)
-            for key, value in run.data.metrics.items()
-        },
+        "metrics": {key: round(value, 4) for key, value in run.data.metrics.items()},
     }
 
     (models_dir / f"{name}.json").write_text(
@@ -72,6 +67,7 @@ def export(name: str, models_dir: Path = MODELS_DIR) -> Path:
 
     return model_path
 
+
 def main() -> None:
     logging.basicConfig(
         level=logging.INFO,
@@ -82,6 +78,7 @@ def main() -> None:
 
     for name in (CLASSIFIER_NAME, CLUSTERING_NAME):
         export(name)
+
 
 if __name__ == "__main__":
     main()

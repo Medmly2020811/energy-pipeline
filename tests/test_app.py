@@ -10,7 +10,6 @@ TABLE = APP.parents[1] / "data" / "processed" / "energy_hourly.parquet"
 @pytest.mark.skipif(not TABLE.exists(), reason="the hourly table has not been built")
 def test_app_starts_without_error():
     app = AppTest.from_file(str(APP), default_timeout=60).run()
-
     assert not app.exception
     assert app.title[0].value.startswith("Electricity")
     assert len(app.tabs) == 4
