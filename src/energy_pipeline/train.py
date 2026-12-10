@@ -5,15 +5,12 @@ python -m energy_pipeline.train cluster      groups of days with a similar daily
 
 Look at the runs with:  mlflow ui --backend-store-uri sqlite:///mlflow.db
 """
-import matplotlib
-
-import matplotlib.pyplot as plt
-from sklearn.metrics import ConfusionMatrixDisplay
 
 import argparse
 import logging
 from itertools import combinations
 
+import matplotlib.pyplot as plt
 import mlflow
 import numpy as np
 import pandas as pd
@@ -23,6 +20,7 @@ from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
+    ConfusionMatrixDisplay,
     adjusted_rand_score,
     davies_bouldin_score,
     f1_score,
@@ -31,6 +29,7 @@ from sklearn.metrics import (
     roc_auc_score,
     silhouette_score,
 )
+from sklearn.mixture import GaussianMixture
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
@@ -38,8 +37,6 @@ from sklearn.preprocessing import StandardScaler
 from energy_pipeline import features, kpis
 from energy_pipeline.config import PROJECT_ROOT, load_config
 from energy_pipeline.pipeline import OUTPUT_NAME
-
-from sklearn.mixture import GaussianMixture
 
 logger = logging.getLogger("energy_pipeline")
 
@@ -49,9 +46,11 @@ CLUSTERING_NAME = "daily-profile-clusters"
 RANDOM_STATE = 42
 # MLflow saves scikit-learn models in a format that refuses to load unknown object types.
 # Tree-based models contain this one; we list it because we created these files ourselves.
-TRUSTED_TYPES = ["sklearn.tree._tree.Tree",
+TRUSTED_TYPES = [
+    "sklearn.tree._tree.Tree",
     "sklearn.metrics._dist_metrics.EuclideanDistance64",
-    "sklearn.neighbors._kd_tree.KDTree",]
+    "sklearn.neighbors._kd_tree.KDTree",
+]
 
 # name -> (estimator class, list of parameter sets to try)
 CLASSIFIER_GRID = {
@@ -148,6 +147,7 @@ def run_classification(hourly: pd.DataFrame, experiment: str = "high-demand-day"
                 )
     return pd.DataFrame(results)
 
+
 def make_clusterer(name: str, n_clusters: int, seed: int):
     if name == "kmeans":
         return KMeans(n_clusters=n_clusters, n_init=10, random_state=seed)
@@ -191,7 +191,9 @@ def run_clustering(hourly: pd.DataFrame, experiment: str = "daily-profiles") -> 
                 signature=infer_signature(profiles, labels),
                 input_example=profiles.head(3),
             )
-            results.append({"run_id": run.info.run_id, "model": name, "n_clusters": n_clusters, **metrics})
+            results.append(
+                {"run_id": run.info.run_id, "model": name, "n_clusters": n_clusters, **metrics}
+            )
             logger.info(
                 "k=%d silhouette=%.3f davies_bouldin=%.3f stability=%.3f smallest=%d",
                 name,

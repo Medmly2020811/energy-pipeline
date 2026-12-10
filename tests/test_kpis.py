@@ -1,8 +1,11 @@
+import datetime as dt
+import math
+
 import pandas as pd
 import pytest
 
-from energy_pipeline.kpis import daily_summary,thermosensitivity,weekend_weekday_ratio
-import math
+from energy_pipeline.kpis import daily_summary, thermosensitivity, weekend_weekday_ratio
+
 
 def hourly_day(day: str, consumption: list[float], temperature: float = 10.0) -> pd.DataFrame:
     """24 hours of one local (Paris) day, given as 24 consumption values."""
@@ -58,6 +61,7 @@ def test_thermosensitivity_uses_cold_days_only():
     )
     # 25 °C is above the 15 °C heating threshold, so that day is not fitted.
     assert thermosensitivity(daily) == pytest.approx(100.0)
+
 
 def test_weekend_weekday_ratio():
     daily = pd.DataFrame(
