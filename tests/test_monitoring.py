@@ -1,7 +1,8 @@
 from datetime import UTC, datetime
-import pandas as pd
-from energy_pipeline.monitoring import completeness, freshness,failed_checks
 
+import pandas as pd
+
+from energy_pipeline.monitoring import completeness, failed_checks, freshness
 
 
 def hourly(start: str, hours: int) -> pd.DataFrame:
